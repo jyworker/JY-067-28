@@ -10,6 +10,7 @@ import com.github.houbb.nlp.hanzi.similar.api.IHanziSimilarListData;
 import com.github.houbb.nlp.hanzi.similar.constant.HanziSimilarRateConst;
 import com.github.houbb.nlp.hanzi.similar.core.HanziSimilar;
 import com.github.houbb.nlp.hanzi.similar.core.HanziSimilarListDatas;
+import com.github.houbb.nlp.hanzi.similar.core.SimilarDetail;
 import com.github.houbb.nlp.hanzi.similar.support.data.HanziSimilarDatas;
 import com.github.houbb.nlp.hanzi.similar.support.similar.HanziSimilarContext;
 import com.github.houbb.nlp.hanzi.similar.support.similar.HanziSimilars;
@@ -254,6 +255,24 @@ public final class HanziSimilarBs {
      */
     public double similar(char charOne, char charTwo) {
         return hanziSimilar.similar(context, charOne+"", charTwo+"");
+    }
+
+    /**
+     * 相似度（带详细得分）
+     * 返回包含总分和各维度分项得分的详细结果，便于调用方分析各维度贡献
+     *
+     * @param charOne 第一个汉字
+     * @param charTwo 第二个汉字
+     * @return 详细结果，包含总分和各维度分项得分
+     * @since 1.4.0
+     */
+    public SimilarDetail similarWithDetail(char charOne, char charTwo) {
+        if (hanziSimilar instanceof HanziSimilar) {
+            HanziSimilar coreSimilar = (HanziSimilar) hanziSimilar;
+            return coreSimilar.similarDetail(context, charOne + "", charTwo + "");
+        }
+        double totalScore = hanziSimilar.similar(context, charOne + "", charTwo + "");
+        return new SimilarDetail(totalScore, 0, 0, 0, 0, 0, 0);
     }
 
     /**

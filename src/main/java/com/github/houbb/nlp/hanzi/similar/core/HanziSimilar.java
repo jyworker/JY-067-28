@@ -21,16 +21,30 @@ public class HanziSimilar implements IHanziSimilar {
      */
     @Override
     public double similar(final IHanziSimilarContext context, String charOne, String charTwo) {
+        return similarDetail(context, charOne, charTwo).totalScore();
+    }
+
+    /**
+     * 相似度详细结果
+     *
+     * @param context 上下文
+     * @param charOne 第一个汉字
+     * @param charTwo 第二个汉字
+     * @return 详细结果，包含总分和各维度分项得分
+     * @since 1.4.0
+     */
+    public SimilarDetail similarDetail(final IHanziSimilarContext context, String charOne, String charTwo) {
         //1. 是否相同
         if(charOne.equals(charTwo)) {
-            return 1.0;
+            return new SimilarDetail(1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0);
         }
 
         //2. 是否用户自定义
         Map<String, Double> defineMap = context.userDefineData().dataMap();
         String defineKey = charOne+charTwo;
         if(defineMap.containsKey(defineKey)) {
-            return defineMap.get(defineKey);
+            double userScore = defineMap.get(defineKey);
+            return new SimilarDetail(userScore, 0, 0, 0, 0, 0, 0);
         }
 
         //3. 通过权重计算获取
@@ -65,9 +79,11 @@ public class HanziSimilar implements IHanziSimilar {
                 + bihuashuScore
                 + pinyinScore
                 + chaiziScore;
+
         //4.1 避免浮点数比较问题
         if(totalScore <= 0) {
-            return 0;
+            return new SimilarDetail(0.0, sijiaoScore, jiegouScore, bushouScore,
+                    bihuashuScore, pinyinScore, chaiziScore);
         }
 
         //4.2 正则化
@@ -78,7 +94,10 @@ public class HanziSimilar implements IHanziSimilar {
                 + context.pinyinRate()
                 + context.chaiziRate();
 
-        return totalScore / limitScore;
+        double normalizedTotal = totalScore / limitScore;
+
+        return new SimilarDetail(normalizedTotal, sijiaoScore, jiegouScore, bushouScore,
+                bihuashuScore, pinyinScore, chaiziScore);
     }
 
 }
